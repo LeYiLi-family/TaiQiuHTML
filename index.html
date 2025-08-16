@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台球厅和棋牌室管理系统</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e6e6e6;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 1;
+        }
+
+        h1 {
+            color: #00d8ff;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 216, 255, 0.5);
+        }
+
+        h2 {
+            color: #00d8ff;
+            border-bottom: 1px solid rgba(0, 216, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background-color: rgba(0, 216, 255, 0.2);
+            color: #00d8ff;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        button {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #00d8ff 0%, #0088ff 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 5px;
+        }
+
+        .btn-change {
+            background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%);
+        }
+        
+        .btn-end {
+            background: linear-gradient(135deg, #ff5555 0%, #cc0000 100%);
+        }
+        
+        .btn-price {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+        }
+        
+        .btn-delay {
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 216, 255, 0.4);
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff5555;
+            text-shadow: 0 0 5px rgba(255, 85, 85, 0.5);
+        }
+
+        input {
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .history-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 400px;
+            color: black;
+        }
+        
+        .modal-button {
+            margin-top: 15px;
+            background: linear-gradient(135deg, #00d8ff 0%, #0088ff 100%);
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .voice-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ff5555;
+            margin-left: 5px;
+            opacity: 0;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        
+        .playing .voice-indicator {
+            opacity: 1;
+        }
+        
+        .price-info {
+            font-size: 12px;
+            color: #ffcc00;
+            margin-top: 4px;
+        }
+        
+        .reminder-badge {
+            background-color: #ff5555;
+            color: white;
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 12px;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .scheduled-info {
+            font-size: 12px;
+            color: #4CAF50;
+            margin-top: 4px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-delay-input {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            border-radius: 6px;
+        }
+        
+        .btn-delay-input input {
+            width: 50px;
+            margin: 0;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="realTimeClock" style="position: fixed; top: 10px; left: 10px; z-index: 1000; 
+        background: rgba(0, 216, 255, 0.2); 
+        padding: 8px 16px; 
+        border-radius: 20px;
+        color: #00d8ff;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 18px;
+        box-shadow: 0 0 10px rgba(0, 216, 255, 0.5);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(0, 216, 255, 0.3);">
+        <span id="clockTime">00:00:00</span>
+        <span id="clockDate" style="font-size: 14px; margin-left: 10px;"></span>
+        <span class="voice-indicator"></span>
+        <span class="reminder-badge" id="reminderBadge" style="display: none;">5分钟提醒</span>
+    </div>
+    <h1>台球厅和棋牌室管理系统</h1>
+
+    <div class="container">
+        <!-- 台球桌管理 -->
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>台球桌管理 (3张)</h2>
+                <button class="btn-price" onclick="showPriceSettings()">台球桌价格设置</button>
+            </div>
+            <table id="billiardTables">
+                <thead>
+                    <tr>
+                        <th>桌号</th>
+                        <th>状态</th>
+                        <th>计时</th>
+                        <th>操作</th>
+                        <th>消费信息</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 棋牌桌管理 -->
+        <div class="section">
+            <h2>棋牌桌管理 (2张)</h2>
+            <table id="cardTables">
+                <thead>
+                    <tr>
+                        <th>桌号</th>
+                        <th>状态</th>
+                        <th>计时</th>
+                        <th>操作</th>
+                        <th>消费信息</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: 20px;">
+        <!-- 库存管理 -->
+        <div class="section">
+            <h2>库存管理</h2>
+            <div>
+                <input type="text" id="newItemName" placeholder="商品名称">
+                <input type="number" id="newItemPrice" placeholder="单价" min="0">
+                <input type="number" id="newItemQuantity" placeholder="数量" min="0">
+                <button id="addItem">添加商品</button>
+            </div>
+            <table id="inventory">
+                <thead>
+                    <tr>
+                        <th>商品名称</th>
+                        <th>单价</th>
+                        <th>数量</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 将通过JavaScript动态生成 -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 结算中心 -->
+        <div class="section">
+            <h2>结算中心</h2>
+            <div id="checkoutDetails">
+                <!-- 当前结算信息将在这里显示 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 实时时钟功能
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString();
+            const dateStr = now.toLocaleDateString();
+            
+            document.getElementById('clockTime').textContent = timeStr;
+            document.getElementById('clockDate').textContent = dateStr;
+            
+            setTimeout(updateClock, 1000);
+        }
+        
+        // 页面加载时启动时钟
+        updateClock();
+        
+        // 语音文件路径配置
+        const voicePaths = {
+            billiard1: "./编号1的台球桌.mp3",
+            billiard2: "./编号为2的台球桌.mp3",
+            billiard3: "./编号为3的台球桌.mp3",
+            card1: "./编号为1的棋牌室.mp3",
+            card2: "./编号为2的棋牌室.mp3"
+        };
+
+        // 台球桌价格设置
+        let billiardTableRates = {
+            1: 9.9, // 1号台球桌费率(每小时9.9元)
+            2: 9.9, // 2号台球桌费率(每小时9.9元)
+            3: 13.9  // 3号台球桌费率(每小时13.9元)
+        };
+
+        // 台球桌数据
+        const billiardTables = Array(3).fill().map((_, i) => ({
+            id: i + 1,
+            status: '空闲',
+            startTime: null,
+            consumedItems: [],
+            rate: billiardTableRates[i+1], // 使用费率配置
+            voicePath: voicePaths[`billiard${i+1}`],
+            reminderTimerId: null,
+            endTimerId: null,
+            scheduledDuration: null, // 规定时长（毫秒）
+            scheduledEndTime: null   // 预定结束时间
+        }));
+
+        // 棋牌桌数据
+        const cardTables = Array(2).fill().map((_, i) => ({
+            id: i + 1,
+            status: '空闲',
+            startTime: null,
+            consumedItems: [],
+            rate: 15, // 棋牌桌单价(每小时15元)
+            voicePath: voicePaths[`card${i+1}`],
+            reminderTimerId: null,
+            endTimerId: null,
+            scheduledDuration: null, // 规定时长（毫秒）
+            scheduledEndTime: null   // 预定结束时间
+        }));
+
+        // 库存数据
+        let inventory = [
+            { name: '2元饮料', price: 2, quantity: 100 },
+            { name: '3元饮料', price: 3, quantity: 100 },
+            { name: '4元饮料', price: 4, quantity: 100 },
+            { name: '5元饮料', price: 5, quantity: 100 }
+        ];
+
+        // 历史记录
+        let historyRecords = [];
+        
+        // 播放语音函数（连续播放3次）
+        function playReminderVoice(table) {
+            if (!table.voicePath) return;
+            
+            // 添加播放指示器
+            const clockElement = document.getElementById('realTimeClock');
+            clockElement.classList.add('playing');
+            
+            // 显示提醒标记
+            const badge = document.getElementById('reminderBadge');
+            badge.style.display = 'inline';
+            setTimeout(() => {
+                badge.style.display = 'none';
+            }, 10000); // 10秒后隐藏
+            
+            let playCount = 0;
+            const maxPlays = 3;
+            
+            function play() {
+                const audio = new Audio(table.voicePath);
+                audio.play().catch(e => console.log("语音播放失败:", e));
+                
+                audio.onended = () => {
+                    playCount++;
+                    if (playCount < maxPlays) {
+                        setTimeout(play, 500); // 500ms后播放下一次
+                    } else {
+                        // 播放完成，移除指示器
+                        clockElement.classList.remove('playing');
+                    }
+                };
+            }
+            
+            play();
+        }
+
+        // 初始化页面
+        function init() {
+            renderBilliardTables();
+            renderCardTables();
+            renderInventory();
+
+            // 添加事件监听器
+            document.getElementById('addItem').addEventListener('click', addNewItem);
+        }
+
+        // 渲染台球桌
+        function renderBilliardTables() {
+            const tbody = document.querySelector('#billiardTables tbody');
+            tbody.innerHTML = '';
+
+            billiardTables.forEach(table => {
+                const row = document.createElement('tr');
+
+                // 计算剩余时间（如果有预定结束时间）
+                let remainingTime = '';
+                if (table.scheduledEndTime) {
+                    const remainingMs = table.scheduledEndTime - Date.now();
+                    if (remainingMs > 0) {
+                        remainingTime = formatTime(remainingMs);
+                    } else {
+                        remainingTime = '已超时';
+                    }
+                }
+
+                row.innerHTML = `
+                    <td>${table.id}${table.id === 3 ? '<div class="price-info">VIP桌</div>' : ''}</td>
+                    <td>${table.status}</td>
+                    <td class="timer">${table.startTime ? formatTime(Date.now() - table.startTime) : '00:00:00'}</td>
+                    <td>
+                        ${table.status === '空闲' ?
+                        `<div class="btn-group">
+                            <button onclick="startTable(${table.id}, 'billiard')">正常计时</button>
+                            <div class="btn-delay-input">
+                                <input type="number" id="duration_${table.id}_billiard" placeholder="小时" min="0.5" max="24" step="0.5" style="width: 60px;">
+                                <button onclick="startTable(${table.id}, 'billiard', document.getElementById('duration_${table.id}_billiard').value)">规定计时</button>
+                            </div>
+                        </div>` :
+                        `<div class="btn-group">
+                            <button onclick="stopTable(${table.id}, 'billiard')" class="btn-end">结束</button>
+                            <button onclick="addItemToTable(${table.id}, 'billiard')">添加商品</button>
+                            ${table.id <= 2 ? `<button onclick="showChangeTableDialog(${table.id}, 'billiard')" class="btn-change">换桌</button>` : ''}
+                            ${table.id === 3 ? `<button onclick="showChangeRateDialog(${table.id})" class="btn-price">改价</button>` : ''}
+                            <button onclick="delayTable(${table.id}, 'billiard')" class="btn-delay">延时</button>
+                        </div>`}
+                        ${table.scheduledEndTime ? 
+                        `<div class="scheduled-info">预定结束时间: ${new Date(table.scheduledEndTime).toLocaleTimeString()}<br>
+                         剩余时间: ${remainingTime}</div>` : ''}
+                    </td>
+                    <td>
+                        ${table.status === '使用中' ?
+                        table.consumedItems.map(item => `${item.name} x${item.quantity}`).join('<br>') :
+                        '无消费'}
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // 渲染棋牌桌
+        function renderCardTables() {
+            const tbody = document.querySelector('#cardTables tbody');
+            tbody.innerHTML = '';
+
+            cardTables.forEach(table => {
+                const row = document.createElement('tr');
+
+                // 计算剩余时间（如果有预定结束时间）
+                let remainingTime = '';
+                if (table.scheduledEndTime) {
+                    const remainingMs = table.scheduledEndTime - Date.now();
+                    if (remainingMs > 0) {
+                        remainingTime = formatTime(remainingMs);
+                    } else {
+                        remainingTime = '已超时';
+                    }
+                }
+
+                row.innerHTML = `
+                    <td>${table.id}</td>
+                    <td>${table.status}</td>
+                    <td class="timer">${table.startTime ? formatTime(Date.now() - table.startTime) : '00:00:00'}</td>
+                    <td>
+                        ${table.status === '空闲' ?
+                        `<div class="btn-group">
+                            <button onclick="startTable(${table.id}, 'card')">正常计时</button>
+                            <div class="btn-delay-input">
+                                <input type="number" id="duration_${table.id}_card" placeholder="小时" min="0.5" max="24" step="0.5" style="width: 60px;">
+                                <button onclick="startTable(${table.id}, 'card', document.getElementById('duration_${table.id}_card').value)">规定计时</button>
+                            </div>
+                        </div>` :
+                        `<div class="btn-group">
+                            <button onclick="stopTable(${table.id}, 'card')" class="btn-end">结束</button>
+                            <button onclick="addItemToTable(${table.id}, 'card')">添加商品</button>
+                            <button onclick="delayTable(${table.id}, 'card')" class="btn-delay">延时</button>
+                        </div>`}
+                        ${table.scheduledEndTime ? 
+                        `<div class="scheduled-info">预定结束时间: ${new Date(table.scheduledEndTime).toLocaleTimeString()}<br>
+                         剩余时间: ${remainingTime}</div>` : ''}
+                    </td>
+                    <td>
+                        ${table.status === '使用中' ?
+                        table.consumedItems.map(item => `${item.name} x${item.quantity}`).join('<br>') :
+                        '无消费'}
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // 渲染库存
+        function renderInventory() {
+            const tbody = document.querySelector('#inventory tbody');
+            tbody.innerHTML = '';
+
+            inventory.forEach((item, index) => {
+                const row = document.createElement('tr');
+
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.price}元</td>
+                    <td>${item.quantity}</td>
+                    <td>
+                        <button onclick="increaseQuantity(${index})">+</button>
+                        <button onclick="decreaseQuantity(${index})">-</button>
+                        <button onclick="deleteItem(${index})" style="background: linear-gradient(135deg, #ff5555 0%, #cc0000 100%);">删除</button>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // 格式化时间
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // 开始计时
+        function startTable(id, type, duration = null) {
+            // 检查规定计时输入框是否为空
+            if (duration !== null && duration.trim() === '') {
+                showAlert('错误', '请输入规定计时时长');
+                return;
+            }
+            
+            const tables = type === 'billiard' ? billiardTables : cardTables;
+            const table = tables.find(t => t.id === id);
+
+            // 清除可能存在的旧定时器
+            if (table.reminderTimerId) {
+                clearTimeout(table.reminderTimerId);
+                table.reminderTimerId = null;
+            }
+            if (table.endTimerId) {
+                clearTimeout(table.endTimerId);
+                table.endTimerId = null;
+            }
+
+            table.status = '使用中';
+            table.startTime = Date.now();
+            table.consumedItems = [];
+            
+            if (duration) {
+                const scheduledDurationMs = parseFloat(duration) * 3600 * 1000;
+                table.scheduledDuration = scheduledDurationMs;
+                table.scheduledEndTime = table.startTime + scheduledDurationMs;
+                setupTimers(table, id, type, scheduledDurationMs);
+            } else {
+                table.scheduledDuration = null;
+                table.scheduledEndTime = null;
+            }
+
+            if (type === 'billiard') {
+                renderBilliardTables();
+            } else {
+                renderCardTables();
+            }
+
+            if (type === 'billiard') {
+                updateBilliardTimers();
+            } else {
+                updateCardTimers();
+            }
+        }
+        
+        // 设置定时器
+        function setupTimers(table, id, type, scheduledDurationMs) {
+            const reminderTime = scheduledDurationMs - (5 * 60 * 1000); // 提前5分钟
+            
+            // 只在需要提醒时设置定时器（剩余时间大于5分钟）
+            if (reminderTime > 0) {
+                table.reminderTimerId = setTimeout(() => {
+                    playReminderVoice(table);
+                    
+                    // 添加视觉提醒
+                    const modal = document.createElement('div');
+                    modal.className = 'modal';
+                    
+                    const content = document.createElement('div');
+                    content.className = 'modal-content';
+                    content.innerHTML = `
+                        <h3 style="color: black;">时间提醒</h3>
+                        <p style="color: black;">${type === 'billiard' ? '台球桌' : '棋牌桌'} ${id} 剩余时间5分钟</p>
+                        <button class="modal-button" onclick="document.body.removeChild(this.parentNode.parentNode)">确定</button>
+                    `;
+                    
+                    modal.appendChild(content);
+                    document.body.appendChild(modal);
+                }, reminderTime);
+            }
+            
+            // 设置结束定时器
+            table.endTimerId = setTimeout(() => {
+                stopTable(id, type);
+                
+                const modal = document.createElement('div');
+                modal.className = 'modal';
+                
+                const content = document.createElement('div');
+                content.className = 'modal-content';
+                content.innerHTML = `
+                    <h3 style="color: black;">时间提醒</h3>
+                    <p style="color: black;">${type === 'billiard' ? '台球桌' : '棋牌桌'} ${id} 已到达规定时长，已自动结束</p>
+                    <button class="modal-button" onclick="document.body.removeChild(this.parentNode.parentNode)">确定</button>
+                `;
+                
+                modal.appendChild(content);
+                document.body.appendChild(modal);
+            }, scheduledDurationMs);
+        }
+
+        // 更新台球桌计时器
+        function updateBilliardTimers() {
+            const activeTables = billiardTables.filter(t => t.status === '使用中');
+            if (activeTables.length === 0) return;
+
+            activeTables.forEach(table => {
+                const row = document.querySelector(`#billiardTables tbody tr:nth-child(${table.id})`);
+                if (row) {
+                    const timerCell = row.querySelector('.timer');
+                    if (timerCell) {
+                        timerCell.textContent = formatTime(Date.now() - table.startTime);
+                    }
+                    
+                    // 更新预定结束时间显示
+                    if (table.scheduledEndTime) {
+                        const remainingMs = table.scheduledEndTime - Date.now();
+                        const remainingTime = remainingMs > 0 ? formatTime(remainingMs) : '已超时';
+                        const scheduledInfo = row.querySelector('.scheduled-info');
+                        if (scheduledInfo) {
+                            scheduledInfo.innerHTML = `预定结束时间: ${new Date(table.scheduledEndTime).toLocaleTimeString()}<br>剩余时间: ${remainingTime}`;
+                        }
+                    }
+                }
+            });
+
+            setTimeout(updateBilliardTimers, 1000);
+        }
+
+        // 更新棋牌桌计时器
+        function updateCardTimers() {
+            const activeTables = cardTables.filter(t => t.status === '使用中');
+            if (activeTables.length === 0) return;
+
+            activeTables.forEach(table => {
+                const row = document.querySelector(`#cardTables tbody tr:nth-child(${table.id})`);
+                if (row) {
+                    const timerCell = row.querySelector('.timer');
+                    if (timerCell) {
+                        timerCell.textContent = formatTime(Date.now() - table.startTime);
+                    }
+                    
+                    // 更新预定结束时间显示
+                    if (table.scheduledEndTime) {
+                        const remainingMs = table.scheduledEndTime - Date.now();
+                        const remainingTime = remainingMs > 0 ? formatTime(remainingMs) : '已超时';
+                        const scheduledInfo = row.querySelector('.scheduled-info');
+                        if (scheduledInfo) {
+                            scheduledInfo.innerHTML = `预定结束时间: ${new Date(table.scheduledEndTime).toLocaleTimeString()}<br>剩余时间: ${remainingTime}`;
+                        }
+                    }
+                }
+            });
+
+            setTimeout(updateCardTimers, 1000);
+        }
+
+        // 结束计时并结算
+        function stopTable(id, type) {
+            const tables = type === 'billiard' ? billiardTables : cardTables;
+            const table = tables.find(t => t.id === id);
+            
+            // 清除定时器
+            if (table.reminderTimerId) {
+                clearTimeout(table.reminderTimerId);
+                table.reminderTimerId = null;
+            }
+            if (table.endTimerId) {
+                clearTimeout(table.endTimerId);
+                table.endTimerId = null;
+            }
+            
+            // 计算实际使用时长（毫秒）
+            const actualDuration = Date.now() - table.startTime;
+            
+            // 转换为小时并四舍五入到0.25小时
+            let hours = Math.round((actualDuration / (1000 * 60 * 60)) * 4) / 4;
+            
+            // 确保最小计费时长为0.25小时
+            hours = Math.max(hours, 0.25);
+
+            const tableRate = table.rate; // 使用桌子各自的费率
+            const tableCost = hours * tableRate;
+
+            let itemCost = 0;
+            let itemsDetail = '';
+            table.consumedItems.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                itemCost += itemTotal;
+                itemsDetail += `<p>${item.name} x${item.quantity}: ${itemTotal.toFixed(2)}元</p>`;
+            });
+
+            const totalCost = tableCost + itemCost;
+
+            // 记录历史
+            const record = {
+                type: type === 'billiard' ? '台球桌' : '棋牌桌',
+                id: id,
+                time: new Date().toLocaleString(),
+                duration: formatTime(actualDuration), // 使用格式化后的实际时长
+                tableCost: tableCost.toFixed(2),
+                items: [...table.consumedItems],
+                itemCost: itemCost.toFixed(2),
+                totalCost: totalCost.toFixed(2)
+            };
+            historyRecords.unshift(record);
+
+            // 显示结算信息
+            const checkoutDiv = document.getElementById('checkoutDetails');
+            checkoutDiv.innerHTML = `
+                <h3>${record.type} ${id} 结算</h3>
+                <table>
+                    <tr>
+                        <th>项目</th>
+                        <th>详情</th>
+                    </tr>
+                    <tr>
+                        <td>使用时间</td>
+                        <td>${record.duration}</td>
+                    </tr>
+                    <tr>
+                        <td>桌费</td>
+                        <td>${record.tableCost}元 (${hours}小时 × ${tableRate}元/小时)</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"><strong>商品消费明细:</strong></td>
+                    </tr>
+                    ${table.consumedItems.map(item => `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>x${item.quantity} = ${(item.price * item.quantity).toFixed(2)}元</td>
+                        </tr>
+                    `).join('')}
+                    <tr>
+                        <td><strong>商品总计</strong></td>
+                        <td><strong>${record.itemCost}元</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>总计</strong></td>
+                        <td><strong>${record.totalCost}元</strong></td>
+                    </tr>
+                </table>
+            `;
+
+            // 更新历史记录
+            renderHistory();
+
+            // 重置桌子状态
+            table.status = '空闲';
+            table.startTime = null;
+            table.consumedItems = [];
+            table.scheduledDuration = null;
+            table.scheduledEndTime = null;
+
+            if (type === 'billiard') {
+                renderBilliardTables();
+            } else {
+                renderCardTables();
+            }
+        }
+
+        // 添加商品到桌子
+        function addItemToTable(tableId, type) {
+            const tables = type === 'billiard' ? billiardTables : cardTables;
+            const table = tables.find(t => t.id === tableId);
+
+            // 创建商品选择对话框
+            const dialog = document.createElement('div');
+            dialog.style.position = 'fixed';
+            dialog.style.top = '50%';
+            dialog.style.left = '50%';
+            dialog.style.transform = 'translate(-50%, -50%)';
+            dialog.style.backgroundColor = 'white';
+            dialog.style.padding = '20px';
+            dialog.style.borderRadius = '8px';
+            dialog.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+            dialog.style.zIndex = '1000';
+            dialog.style.color = 'black'; // 设置字体颜色为黑色
+
+            // 添加样式表确保输入框可见
+            const style = document.createElement('style');
+            style.textContent = `
+                .item-dialog input {
+                    color: black !important;
+                    background: white !important;
+                }
+            `;
+            document.head.appendChild(style);
+
+            let html = '<h3>选择商品</h3><table>';
+            inventory.forEach((item, index) => {
+                if (item.quantity > 0) {
+                    html += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${item.price}元</td>
+                            <td>
+                            <input type="number" id="itemQty${index}" value="1" min="1" max="${item.quantity}" style="width: 50px; color: black; background: white;">
+                            </td>
+                            <td>
+                                <button onclick="addSelectedItem(${tableId}, '${type}', ${index})">添加</button>
+                            </td>
+                        </tr>
+                    `;
+                }
+            });
+            html += '</table><button onclick="document.body.removeChild(this.parentNode)">取消</button>';
+
+            dialog.innerHTML = html;
+            document.body.appendChild(dialog);
+        }
+
+        // 添加选中的商品
+        function addSelectedItem(tableId, type, itemIndex) {
+            const tables = type === 'billiard' ? billiardTables : cardTables;
+            const table = tables.find(t => t.id === tableId);
+
+            const qtyInput = document.getElementById(`itemQty${itemIndex}`);
+            const quantity = parseInt(qtyInput.value);
+
+            if (quantity > 0 && quantity <= inventory[itemIndex].quantity) {
+                // 添加到桌子消费
+                const existingItem = table.consumedItems.find(item => item.index === itemIndex);
+                if (existingItem) {
+                    existingItem.quantity += quantity;
+                } else {
+                    table.consumedItems.push({
+                        index: itemIndex,
+                        name: inventory[itemIndex].name,
+                        price: inventory[itemIndex].price,
+                        quantity: quantity
+                    });
+                }
+
+                // 减少库存
+                inventory[itemIndex].quantity -= quantity;
+                renderInventory();
+                if (type === 'billiard') {
+                    renderBilliardTables();
+                } else {
+                    renderCardTables();
+                }
+
+                // 关闭对话框
+                document.body.removeChild(qtyInput.closest('div'));
+            }
+        }
+
+        // 添加新商品
+        function addNewItem() {
+            const name = document.getElementById('newItemName').value.trim();
+            const price = parseFloat(document.getElementById('newItemPrice').value);
+            const quantity = parseInt(document.getElementById('newItemQuantity').value);
+
+            if (!name) {
+                showAlert('错误', '请输入商品名称');
+                return;
+            }
+
+            if (isNaN(price) || price < 0) {
+                showAlert('错误', '请输入有效的商品价格');
+                return;
+            }
+
+            if (isNaN(quantity) || quantity <= 0) {
+                showAlert('错误', '请输入有效的商品数量');
+                return;
+            }
+
+            // 检查是否已存在同名商品
+            const existingItem = inventory.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                inventory.push({
+                    name: name,
+                    price: price,
+                    quantity: quantity
+                });
+            }
+
+            document.getElementById('newItemName').value = '';
+            document.getElementById('newItemPrice').value = '';
+            document.getElementById('newItemQuantity').value = '';
+
+            renderInventory();
+        }
+
+        // 增加商品数量
+        function increaseQuantity(index) {
+            inventory[index].quantity++;
+            renderInventory();
+        }
+
+        // 减少商品数量
+        function decreaseQuantity(index) {
+            if (inventory[index].quantity > 0) {
+                inventory[index].quantity--;
+                renderInventory();
+            }
+        }
+
+        // 删除商品
+        function deleteItem(index) {
+            if (confirm('确定要删除这个商品吗？')) {
+                inventory.splice(index, 1);
+                renderInventory();
+            }
+        }
+
+        // 渲染历史记录
+        function renderHistory() {
+            const historyDiv = document.getElementById('historyRecords');
+            historyDiv.innerHTML = '';
+
+            historyRecords.forEach(record => {
+                const recordDiv = document.createElement('div');
+                recordDiv.className = 'history-item';
+                recordDiv.innerHTML = `
+                    <h4>${record.type} ${record.id} - ${record.time}</h4>
+                    <p>使用时间: ${record.duration}</p>
+                    <p>桌费: ${record.tableCost}元</p>
+                    <div style="margin: 10px 0;">
+                        <p><strong>商品消费明细:</strong></p>
+                        <table style="width: 100%; margin-top: 5px;">
+                            ${record.items.map(item => `
+                                <tr>
+                                    <td>${item.name}</td>
+                                    <td>${item.price}元 × ${item.quantity}</td>
+                                    <td>= ${(item.price * item.quantity).toFixed(2)}元</td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    </div>
+                    <p>商品消费合计: ${record.itemCost}元</p>
+                    <p><strong>总计: ${record.totalCost}元</strong></p>
+                `;
+                historyDiv.appendChild(recordDiv);
+            });
+
+            // 计算今日总收入
+            let todayTotal = 0;
+            const today = new Date().toLocaleDateString();
+            historyRecords.forEach(record => {
+                const recordDate = new Date(record.time).toLocaleDateString();
+                if (recordDate === today) {
+                    todayTotal += parseFloat(record.totalCost);
+                }
+            });
+
+            // 添加今日总收入显示
+            const totalDiv = document.createElement('div');
+            totalDiv.className = 'history-item';
+            totalDiv.style.background = 'rgba(0, 216, 255, 0.2)';
+            totalDiv.innerHTML = `
+                <h4 style="color:#00d8ff;">今日总收入</h4>
+                <p><strong>${todayTotal.toFixed(2)}元</strong></p>
+            `;
+            historyDiv.appendChild(totalDiv);
+        }
+        
+        // 显示换桌对话框
+        function showChangeTableDialog(tableId, type) {
+            // 只允许台球桌1和2号换桌
+            if (type !== 'billiard' || tableId > 2) return;
+            
+            const dialog = document.createElement('div');
+            dialog.style.position = 'fixed';
+            dialog.style.top = '50%';
+            dialog.style.left = '50%';
+            dialog.style.transform = 'translate(-50%, -50%)';
+            dialog.style.backgroundColor = 'white';
+            dialog.style.padding = '20px';
+            dialog.style.borderRadius = '8px';
+            dialog.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+            dialog.style.zIndex = '1000';
+            dialog.style.color = 'black';
+            
+            // 获取当前桌子数据
+            const currentTable = billiardTables.find(t => t.id === tableId);
+            
+            // 获取可换的目标桌子（空闲的1或2号桌）
+            const targetTables = billiardTables.filter(t => 
+                t.id !== tableId && 
+                t.id <= 2 && 
+                t.status === '空闲'
+            );
+            
+            if (targetTables.length === 0) {
+                dialog.innerHTML = `
+                    <h3>换桌</h3>
+                    <p>没有可用的目标桌子（1号或2号桌）</p>
+                    <button class="modal-button" onclick="document.body.removeChild(this.parentNode)">确定</button>
+                `;
+                document.body.appendChild(dialog);
+                return;
+            }
+            
+            let html = `
+                <h3>换桌</h3>
+                <p>当前桌号: ${tableId}</p>
+                <p>请选择目标桌号:</p>
+            `;
+            
+            targetTables.forEach(table => {
+                html += `<button style="margin: 5px;" onclick="changeTable(${tableId}, ${table.id}, 'billiard')">换到 ${table.id} 号桌</button>`;
+            });
+            
+            html += '<button class="modal-button" style="margin-top: 10px;" onclick="document.body.removeChild(this.parentNode)">取消</button>';
+            
+            dialog.innerHTML = html;
+            document.body.appendChild(dialog);
+        }
+        
+        // 执行换桌操作
+        function changeTable(fromId, toId, type) {
+            if (type !== 'billiard') return;
+            
+            const sourceTable = billiardTables.find(t => t.id === fromId);
+            const targetTable = billiardTables.find(t => t.id === toId);
+            
+            if (!sourceTable || !targetTable) {
+                showAlert('错误', '找不到桌子');
+                return;
+            }
+            
+            if (sourceTable.status !== '使用中') {
+                showAlert('错误', '源桌子未在使用中');
+                return;
+            }
+            
+            if (targetTable.status !== '空闲') {
+                showAlert('错误', '目标桌子不是空闲状态');
+                return;
+            }
+            
+            // 转移数据
+            targetTable.startTime = sourceTable.startTime;
+            targetTable.consumedItems = [...sourceTable.consumedItems];
+            targetTable.status = '使用中';
+            targetTable.scheduledDuration = sourceTable.scheduledDuration;
+            targetTable.scheduledEndTime = sourceTable.scheduledEndTime;
+            targetTable.reminderTimerId = sourceTable.reminderTimerId;
+            targetTable.endTimerId = sourceTable.endTimerId;
+            
+            // 清空源桌子
+            sourceTable.startTime = null;
+            sourceTable.consumedItems = [];
+            sourceTable.status = '空闲';
+            sourceTable.scheduledDuration = null;
+            sourceTable.scheduledEndTime = null;
+            sourceTable.reminderTimerId = null;
+            sourceTable.endTimerId = null;
+            
+            // 关闭所有对话框
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => modal.remove());
+            
+            // 刷新视图
+            renderBilliardTables();
+        }
+        
+        // 显示价格设置对话框
+        function showPriceSettings() {
+            const dialog = document.createElement('div');
+            dialog.className = 'modal';
+            
+            const content = document.createElement('div');
+            content.className = 'modal-content';
+            content.innerHTML = `
+                <h3 style="color: black;">台球桌价格设置</h3>
+                <p style="color: black;">1号桌价格：${billiardTableRates[1]}元/小时</p>
+                <p style="color: black;">2号桌价格：${billiardTableRates[2]}元/小时</p>
+                <p style="color: black; font-weight: bold;">3号桌价格：${billiardTableRates[3]}元/小时</p>
+                
+                <div style="margin-top: 15px;">
+                    <label style="color: black;">设置3号桌价格：</label>
+                    <input type="number" id="newTable3Price" value="${billiardTableRates[3]}" min="10" max="100" step="5" style="color: black; background: white;">
+                    <button class="modal-button" onclick="updateTable3Price()">更新价格</button>
+                </div>
+                
+                <button class="modal-button" style="margin-top: 15px;" onclick="document.body.removeChild(this.parentNode.parentNode)">关闭</button>
+            `;
+            
+            dialog.appendChild(content);
+            document.body.appendChild(dialog);
+        }
+        
+        // 更新3号桌价格
+        function updateTable3Price() {
+            const newPrice = parseFloat(document.getElementById('newTable3Price').value);
+            
+            if (isNaN(newPrice) || newPrice < 10 || newPrice > 100) {
+                showAlert('错误', '请输入有效的价格（10-100元）');
+                return;
+            }
+            
+            billiardTableRates[3] = newPrice;
+            
+            // 更新3号台球桌的费率
+            const table3 = billiardTables.find(t => t.id === 3);
+            if (table3) {
+                table3.rate = newPrice;
+            }
+            
+            showAlert('成功', `3号台球桌价格已更新为${newPrice}元/小时`);
+            
+            // 重新渲染台球桌以显示新价格
+            renderBilliardTables();
+        }
+        
+        // 显示修改3号桌价格的对话框
+        function showChangeRateDialog(tableId) {
+            if (tableId !== 3) return;
+            
+            const table = billiardTables.find(t => t.id === tableId);
+            if (!table) return;
+            
+            const dialog = document.createElement('div');
+            dialog.className = 'modal';
+            
+            const content = document.createElement('div');
+            content.className = 'modal-content';
+            content.innerHTML = `
+                <h3 style="color: black;">修改3号桌价格</h3>
+                <p style="color: black;">当前价格：${table.rate}元/小时</p>
+                <div style="margin-top: 10px;">
+                    <input type="number" id="newPrice" value="${table.rate}" min="10" max="100" step="5" style="color: black; background: white;">
+                    <button class="modal-button" onclick="updateTablePrice(${tableId})">更新价格</button>
+                </div>
+                <button class="modal-button" style="margin-top: 15px;" onclick="document.body.removeChild(this.parentNode.parentNode)">取消</button>
+            `;
+            
+            dialog.appendChild(content);
+            document.body.appendChild(dialog);
+        }
+        
+        // 更新台球桌价格
+        function updateTablePrice(tableId) {
+            const newPrice = parseFloat(document.getElementById('newPrice').value);
+            
+            if (isNaN(newPrice) || newPrice < 10 || newPrice > 100) {
+                showAlert('错误', '请输入有效的价格（10-100元）');
+                return;
+            }
+            
+            const table = billiardTables.find(t => t.id === tableId);
+            if (table) {
+                table.rate = newPrice;
+                billiardTableRates[tableId] = newPrice;
+                
+                showAlert('成功', `${tableId}号台球桌价格已更新为${newPrice}元/小时`);
+                
+                // 重新渲染台球桌以显示新价格
+                renderBilliardTables();
+            }
+            
+            // 关闭对话框
+            const modal = document.querySelector('.modal');
+            if (modal) document.body.removeChild(modal);
+        }
+        
+        // 延时功能 - 添加规定计时时间
+        function delayTable(id, type) {
+            const tables = type === 'billiard' ? billiardTables : cardTables;
+            const table = tables.find(t => t.id === id);
+            
+            if (!table || table.status !== '使用中') return;
+            
+            // 创建延时对话框
+            const dialog = document.createElement('div');
+            dialog.className = 'modal';
+            
+            const content = document.createElement('div');
+            content.className = 'modal-content';
+            content.innerHTML = `
+                <h3 style="color: black;">延长使用时间</h3>
+                <p style="color: black;">当前模式：${table.scheduledEndTime ? '规定计时' : '正常计时'}</p>
+                <p style="color: black;">${table.scheduledEndTime ? 
+                    `预定结束时间: ${new Date(table.scheduledEndTime).toLocaleTimeString()}` : 
+                    '当前为正常计时模式'}</p>
+                
+                <div style="margin-top: 15px;">
+                    <label style="color: black;">延长小时数：</label>
+                    <input type="number" id="delayHours" value="1" min="0.5" max="24" step="0.5" style="color: black; background: white;">
+                </div>
+                
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <button class="modal-button" onclick="confirmDelay(${id}, '${type}')">确认延时</button>
+                    <button class="modal-button" onclick="document.body.removeChild(this.parentNode.parentNode)" 
+                        style="background: linear-gradient(135deg, #ff5555 0%, #cc0000 100%);">取消</button>
+                </div>
+            `;
+            
+            dialog.appendChild(content);
+            document.body.appendChild(dialog);
+        }
+        
+        // 确认延时操作
+        function confirmDelay(id, type) {
+            const delayHours = parseFloat(document.getElementById('delayHours').value);
+            
+            if (isNaN(delayHours)) {
+                showAlert('错误', '请输入有效的小时数');
+                return;
+            }
+            
+            const tables = type === 'billiard' ? billiardTables : cardTables;
+            const table = tables.find(t => t.id === id);
+            
+            if (!table) return;
+            
+            // 清除旧的定时器
+            if (table.reminderTimerId) {
+                clearTimeout(table.reminderTimerId);
+                table.reminderTimerId = null;
+            }
+            if (table.endTimerId) {
+                clearTimeout(table.endTimerId);
+                table.endTimerId = null;
+            }
+            
+            // 计算新的预定结束时间
+            const delayMs = delayHours * 3600 * 1000;
+            if (table.scheduledEndTime) {
+                // 如果已有预定结束时间，则在此基础上延长
+                table.scheduledEndTime += delayMs;
+                table.scheduledDuration = table.scheduledEndTime - table.startTime;
+            } else {
+                // 如果是正常计时模式，则转换为规定计时模式
+                table.scheduledEndTime = Date.now() + delayMs;
+                table.scheduledDuration = delayMs;
+            }
+            
+            // 设置新的定时器
+            setupTimers(table, id, type, table.scheduledDuration);
+            
+            // 关闭对话框
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => document.body.removeChild(modal));
+            
+            // 刷新视图
+            if (type === 'billiard') {
+                renderBilliardTables();
+            } else {
+                renderCardTables();
+            }
+            
+            showAlert('成功', `已成功延长${delayHours}小时`);
+        }
+        
+        // 显示弹窗提醒
+        function showAlert(title, message) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            
+            const content = document.createElement('div');
+            content.className = 'modal-content';
+            content.innerHTML = `
+                <h3 style="color: black;">${title}</h3>
+                <p style="color: black;">${message}</p>
+                <button class="modal-button" onclick="document.body.removeChild(this.parentNode.parentNode)">确定</button>
+            `;
+            
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+        }
+
+        // 页面加载时初始化
+        window.onload = function () {
+            init();
+            renderHistory();
+        };
+    </script>
+
+    <!-- 历史记录 -->
+    <div class="container" style="margin-top: 20px;">
+        <div class="section" style="width: 100%;">
+            <h2>历史记录</h2>
+            <div id="historyRecords">
+                <!-- 历史记录将在这里显示 -->
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
